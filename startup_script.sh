@@ -31,6 +31,7 @@ if [ ! -d "/hy" ]; then
 fi
 
 sudo chmod a+x /hy/*
+sudo chown -R "$USER":"$USER" /hy
 
 # 写入配置文件（注意 listen 带冒号，masquerade url 带 https://）
 cat <<EOF | sudo tee /hy/config.yaml > /dev/null
