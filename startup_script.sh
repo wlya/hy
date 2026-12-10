@@ -30,9 +30,6 @@ if [ ! -d "/hy" ]; then
     sudo git clone https://github.com/wlya/hy /hy
 fi
 
-sudo chmod a+x /hy/*
-sudo chown -R "$USER":"$USER" /hy
-
 # 写入配置文件（注意 listen 带冒号，masquerade url 带 https://）
 cat <<EOF | sudo tee /hy/config.yaml > /dev/null
 listen: :${SERVER_PORT}
@@ -61,7 +58,7 @@ distinguished_name = req
 subjectAltName = DNS:${SERVER_URL}
 EOF
 
-openssl req -x509 -newkey rsa:2048 -nodes -batch \
+sudo openssl req -x509 -newkey rsa:2048 -nodes -batch \
   -keyout /hy/your_key.key \
   -out /hy/your_cert.crt \
   -days 3650 \
@@ -71,6 +68,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -batch \
   -config "$TMP_CNF"
 
 rm -f "$TMP_CNF"
+sudo chmod 755 /hy/*
 
 echo "ssconfig inited with Port: $SERVER_PORT"
 echo "SERVER_KEY: $SERVER_KEY"
