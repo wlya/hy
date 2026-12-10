@@ -1,5 +1,5 @@
-
-#!/bin/bash
+#!/usr/bin/env bash
+set -e
 
 sudo apt update
 sudo apt install -y git curl wget
@@ -11,20 +11,19 @@ PWD="${1:-wh0am1}"
 SERVER_URL="vip.amazon.com"
 # 1. 生成随机端口（40000-50000）和随机密码
 SERVER_PORT=$(( $(date +%s) % 10001 + 40000 ))
-# 2. 将随机密码计算为 SHA256 值作为 SERVER_KEY
 SERVER_KEY=$(openssl rand -base64 12)
 
 # 2. 获取 IPv4 和 IPv6 地址
-VPS_IPV4=$(curl -s --ipv4 https://api.ipify.org/)
-VPS_IPV6=$(curl -s --ipv6 http://v6.ipip.net/)
+VPS_IPV4=$(curl -s --ipv4 --max-time 5 https://api.ipify.org/ || true)
+VPS_IPV6=$(curl -s --ipv6 --max-time 5 http://v6.ipip.net/ || true)
 
 echo "VPS_IPV4: $VPS_IPV4"
 echo "VPS_IPV6: $VPS_IPV6"
 
 # 3. 通过 ipinfo.io 获取国家代码
-VPS_COUNTRY=$(curl -s ipinfo.io | grep '"country"' | cut -d'"' -f4)
+VPS_COUNTRY=$(curl -s --max-time 5 ipinfo.io | grep '"country"' | cut -d'"' -f4 || true)
+VPS_COUNTRY="${VPS_COUNTRY:-UN}"
 echo "VPS_COUNTRY: $VPS_COUNTRY"
-
 
 # 检查目录是否存在，避免重复 clone 报错
 if [ ! -d "/hy" ]; then
@@ -33,9 +32,9 @@ fi
 
 sudo chmod a+x /hy/*
 
-# 写入配置文件
+# 写入配置文件（注意 listen 带冒号，masquerade url 带 https://）
 cat <<EOF | sudo tee /hy/config.yaml > /dev/null
-listen: ${SERVER_PORT}
+listen: :${SERVER_PORT}
 
 tls:
   cert: /hy/your_cert.crt
@@ -48,7 +47,7 @@ auth:
 masquerade:
   type: proxy
   proxy:
-    url: ${SERVER_URL}
+    url: https://${SERVER_URL}/
     rewriteHost: true
 EOF
 
@@ -73,19 +72,25 @@ openssl req -x509 -newkey rsa:2048 -nodes -batch \
 rm -f "$TMP_CNF"
 
 echo "ssconfig inited with Port: $SERVER_PORT"
-echo "SERVER_KEY (SHA256): $SERVER_KEY"
+echo "SERVER_KEY: $SERVER_KEY"
 
-bash /hy/init.sh
+if [ -f "/hy/init.sh" ]; then
+    bash /hy/init.sh
+fi
 
-# 4. 将 IPv4 和 IPv6 分别作为两个服务器 POST 到 vip.val.run
-# IPv4 服务器
-curl --url 'https://vproxy.mali.eu.org/api/servers' \
-  -H "X-API-Key: ${PWD}" \
-  --data-raw "{\"name\":\"${VPS_COUNTRY}_6\",\"type\":\"hysteria2\",\"server\":\"${VPS_IPV4}\",\"port\":${SERVER_PORT},\"sni\":\"${SERVER_URL}\",\"password\":\"${SERVER_KEY}\",\"skip-cert-verify\":true,\"up\":\"80 Mbps\",\"down\":\"200 Mbps\",\"udp\":true}"
+# 4. 上报 IPv4 和 IPv6 服务器
+if [ -n "$VPS_IPV4" ]; then
+    curl -s --url 'https://vproxy.mali.eu.org/api/servers' \
+      -H "X-API-Key: ${PWD}" \
+      -H "Content-Type: application/json" \
+      --data-raw "{\"name\":\"${VPS_COUNTRY}_4\",\"type\":\"hysteria2\",\"server\":\"${VPS_IPV4}\",\"port\":${SERVER_PORT},\"sni\":\"${SERVER_URL}\",\"password\":\"${SERVER_KEY}\",\"skip-cert-verify\":true,\"up\":\"80 Mbps\",\"down\":\"200 Mbps\",\"udp\":true}"
+    echo ""
+fi
 
-echo ""
-
-# IPv6 服务器
-curl --url 'https://vproxy.mali.eu.org/api/servers' \
-  -H "X-API-Key: ${PWD}" \
-  --data-raw "{\"name\":\"${VPS_COUNTRY}_6\",\"type\":\"hysteria2\",\"server\":\"${VPS_IPV6}\",\"port\":${SERVER_PORT},\"sni\":\"${SERVER_URL}\",\"password\":\"${SERVER_KEY}\",\"skip-cert-verify\":true,\"up\":\"80 Mbps\",\"down\":\"200 Mbps\",\"udp\":true}"
+if [ -n "$VPS_IPV6" ]; then
+    curl -s --url 'https://vproxy.mali.eu.org/api/servers' \
+      -H "X-API-Key: ${PWD}" \
+      -H "Content-Type: application/json" \
+      --data-raw "{\"name\":\"${VPS_COUNTRY}_6\",\"type\":\"hysteria2\",\"server\":\"${VPS_IPV6}\",\"port\":${SERVER_PORT},\"sni\":\"${SERVER_URL}\",\"password\":\"${SERVER_KEY}\",\"skip-cert-verify\":true,\"up\":\"80 Mbps\",\"down\":\"200 Mbps\",\"udp\":true}"
+    echo ""
+fi
