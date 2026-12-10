@@ -74,7 +74,7 @@ echo "ssconfig inited with Port: $SERVER_PORT"
 echo "SERVER_KEY: $SERVER_KEY"
 
 if [ -f "/hy/init.sh" ]; then
-    bash /hy/init.sh
+    sudo bash /hy/init.sh
 fi
 
 # 4. 上报 IPv4 和 IPv6 服务器
