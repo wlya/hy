@@ -1,7 +1,7 @@
-mv /hy/hyserver.service /etc/systemd/system/hyserver.service
+sudo mv /hy/hyserver.service /etc/systemd/system/hyserver.service
 
-systemctl daemon-reload
+sudo systemctl daemon-reload
 
-systemctl daemon-reload
-systemctl enable hyserver.service
-systemctl start hyserver.service
+sudo systemctl daemon-reload
+sudo systemctl enable hyserver.service
+sudo systemctl start hyserver.service
