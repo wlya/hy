@@ -52,10 +52,29 @@ masquerade:
     rewriteHost: true
 EOF
 
-openssl req -x509 -newkey rsa:2048 -nodes -batch -keyout /hy/your_key.key -out /hy/your_cert.crt -days 3650 -subj "/CN=${SERVER_URL}" -reqexts SAN -extensions SAN -config <(printf "[req]\ndistinguished_name=req\n[SAN]\nsubjectAltName=DNS:${SERVER_URL}")
+# 生成证书
+TMP_CNF="/tmp/hy_san_$$.cnf"
+cat > "$TMP_CNF" <<EOF
+[req]
+distinguished_name = req
+[SAN]
+subjectAltName = DNS:${SERVER_URL}
+EOF
+
+openssl req -x509 -newkey rsa:2048 -nodes -batch \
+  -keyout /hy/your_key.key \
+  -out /hy/your_cert.crt \
+  -days 3650 \
+  -subj "/CN=${SERVER_URL}" \
+  -reqexts SAN \
+  -extensions SAN \
+  -config "$TMP_CNF"
+
+rm -f "$TMP_CNF"
 
 echo "ssconfig inited with Port: $SERVER_PORT"
 echo "SERVER_KEY (SHA256): $SERVER_KEY"
+
 bash /hy/init.sh
 
 # 4. 将 IPv4 和 IPv6 分别作为两个服务器 POST 到 vip.val.run
