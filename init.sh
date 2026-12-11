@@ -1,5 +1,5 @@
 sudo cp -f /hy/hyserver.service /etc/systemd/system/hyserver.service
-sudo cp -f /ss/ssserver.service /etc/systemd/system/ssserver.service
+sudo cp -f /hy/ssserver.service /etc/systemd/system/ssserver.service
 
 sudo systemctl daemon-reload
 
