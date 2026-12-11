@@ -6,7 +6,7 @@ After=network.target
 Type=simple
 User=root
 # 替换为您的可执行文件和配置路径
-ExecStart=/ss/ssserver -c /ss/ssconfig.json
+ExecStart=/hy/ssserver -c /hy/ssconfig.json
 # 重启策略：如果服务失败，则自动重启
 Restart=always
 # 重启间隔（秒）

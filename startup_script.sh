@@ -52,7 +52,7 @@ masquerade:
 EOF
 
 # 写入SS配置文件，使用上面定义的变量
-echo "{\"server\":\"::\",\"server_port\":$SS_PORT,\"local_address\":\"127.0.0.1\",\"local_port\":1080,\"password\":\"$SS_KEY\",\"timeout\":600,\"method\":\"2022-blake3-chacha20-poly1305\"}" | sudo tee /ss/ssconfig.json > /dev/null
+echo "{\"server\":\"::\",\"server_port\":$SS_PORT,\"local_address\":\"127.0.0.1\",\"local_port\":1080,\"password\":\"$SS_KEY\",\"timeout\":600,\"method\":\"2022-blake3-chacha20-poly1305\"}" | sudo tee /hy/ssconfig.json > /dev/null
 
 # 生成证书
 TMP_CNF="/tmp/hy_san_$$.cnf"
